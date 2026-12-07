@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student-system-app
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-student_mvc}
+      DB_USER: ${DB_USER:-student_user}
+      DB_PASSWORD: ${DB_PASSWORD:-student_password_change_me}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: student-system-db
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-student_mvc}
+      MYSQL_USER: ${DB_USER:-student_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-student_password_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_change_me}
+    volumes:
+      - student_db_data:/var/lib/mysql
+      - ./database/student_mvc.sql:/docker-entrypoint-initdb.d/01-student_mvc.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  student_db_data:

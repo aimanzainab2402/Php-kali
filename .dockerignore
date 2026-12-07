@@ -1,0 +1,6 @@
+.git
+.github
+.env
+*.zip
+README*
+.DS_Store
