@@ -12,7 +12,7 @@ switch ($action) {
         break;
     case 'edit':
         $controller->edit();
-        break;
+        break; 
     case 'delete':
         $controller->delete();
         break;
